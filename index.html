@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOB Pyramid</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(45deg, #2980b9, #6dd5fa, #ffffff);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 95vh;
+        }
+
+        .container {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            color: #2980b9;
+        }
+
+        label {
+            font-size: 14px;
+            color: #555;
+            display: block;
+            margin-top: 15px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 8px 0;
+            width: 80%;
+            box-sizing: border-box;
+            border: 1px solid #3498db;
+            border-radius: 5px;
+            color: #333;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: linear-gradient(45deg, #4caf50, #45a049);
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, #45a049, #4caf50);
+        }
+
+        .result {
+            margin-top: 20px;
+        }
+
+        .line {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0;
+            letter-spacing: 5px;
+            color: #333;
+            word-break: break-word;
+        }
+
+        .final {
+            color: #e74c3c;
+            font-size: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>DOB Pyramid</h1>
+
+        <form id="dobForm">
+            <label>Enter Date of Birth</label>
+            <input type="date" id="dob" required>
+
+            <br>
+
+            <button type="submit">Calculate</button>
+        </form>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+
+        function reduceToSingleDigit(num) {
+            while (num > 9) {
+                num = num.toString()
+                    .split('')
+                    .reduce((a, b) => a + Number(b), 0);
+            }
+            return num;
+        }
+
+        function generateNextLine(str) {
+            let output = "";
+
+            for (let i = 0; i < str.length - 1; i++) {
+
+                let first = Number(str[i]);
+                let second = Number(str[i + 1]);
+
+                let sum = first + second;
+
+                if (sum > 9) {
+                    sum = reduceToSingleDigit(sum);
+                }
+
+                output += sum;
+            }
+
+            return output;
+        }
+
+        function calculatePyramid() {
+
+            const dob = document.getElementById("dob").value;
+            const resultDiv = document.getElementById("result");
+
+            resultDiv.innerHTML = "";
+
+            if (!dob) {
+                alert("Please enter DOB");
+                return;
+            }
+
+            // YYYY-MM-DD → DDMMYYYY
+            const [year, month, day] = dob.split("-");
+            let current = day + month + year;
+
+            let allLines = [];
+            allLines.push(current);
+
+            while (current.length > 2) {
+                current = generateNextLine(current);
+                allLines.push(current);
+            }
+
+            allLines.forEach((line, index) => {
+
+                const div = document.createElement("div");
+
+                div.classList.add("line");
+
+                if (index === allLines.length - 1) {
+                    div.classList.add("final");
+                }
+
+                div.textContent = line;
+
+                resultDiv.appendChild(div);
+            });
+        }
+
+        // Button click + Enter key support
+        document.getElementById("dobForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            calculatePyramid();
+        });
+
+    </script>
+
+</body>
+</html>
